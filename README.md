@@ -74,5 +74,20 @@ python app.py
 | Both | carol@example.com | password |
 
 Or register your own account from the app.
+## Database Design
 
-## Project Structure
+Six core tables — user, book, auction, bid, transactions, exchange — with enforced foreign key relationships. On auction finalization, ownership transfers and a transaction record is created; on exchange acceptance, both books' ownership swaps atomically.
+
+The repository also includes the original Oracle PL/SQL schema, triggers, and stored procedures (`00_create_schema.sql`, `01_constraint_trigger.sql`) that this app's logic is adapted from, kept for reference on the underlying database design.
+
+## Roadmap
+
+- Payment gateway integration
+- Email notifications for bids and exchanges
+- User profiles and ratings
+- Book cover image uploads
+- Advanced search filters
+
+---
+
+Built as a database systems project. Feedback welcome via issues or pull requests.
