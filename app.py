@@ -10,7 +10,7 @@ app = Flask(__name__)
 app.secret_key = 'your-secret-key-here'
 DATABASE = 'books_marketplace.db'
 AUDIT_LOG = []  # In-memory audit log for real-time updates
-
+   
 def get_db():
     """Get database connection"""
     conn = sqlite3.connect(DATABASE)
@@ -1251,7 +1251,8 @@ def api_analytics_data(report_type):
         db.close()
         return jsonify({'error': str(e)}), 500
 
+if not os.path.exists(DATABASE):
+    init_db()
+
 if __name__ == '__main__':
-    if not os.path.exists(DATABASE):
-        init_db()
     app.run(debug=True)
