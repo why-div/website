@@ -65,8 +65,6 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Visit http://localhost:5000. The SQLite database is created and seeded automatically on first run.
-
 ### 4. Log in with a demo account
 
 | Role | Email | Password |
