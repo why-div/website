@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Rare Books Marketplace{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="font-size: 2rem; font-weight: 800;">Dashboard</h1>
+        <div style="display: flex; gap: 1rem;">
+            <a href="{{ url_for('exchanges') }}" class="btn btn-primary">📦 Exchanges</a>
+        </div>
+    </div>
+
+    <div class="dashboard-section">
+        <h2>📖 My Books</h2>
+        {% if books %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Genre</th>
+                        <th>Condition</th>
+                        <th>Est. Value</th>
+                        <th>Auction Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                        <tr>
+                            <td>{{ book.title }}</td>
+                            <td>{{ book.author }}</td>
+                            <td>{{ book.genre }}</td>
+                            <td>{{ book.condition }}</td>
+                            <td>${{ "%.2f" | format(book.est_value) }}</td>
+                            <td>
+                                {% set has_auction = book.auction_id is defined and book.auction_id %}
+                                {% if has_auction %}
+                                    <span style="color: var(--success); font-weight: 600;">✓ Has Auction</span>
+                                {% else %}
+                                    <span style="color: var(--warning);">○ No Auction</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% set has_auction = book.auction_id is defined and book.auction_id %}
+                                {% if not has_auction %}
+                                    <button class="btn btn-small btn-create-auction" style="background: var(--primary);" data-book-id="{{ book.book_id }}" data-book-title="{{ book.title }}">Create Auction</button>
+                                {% else %}
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <button class="btn btn-small" style="background: var(--info); font-size: 0.75rem; padding: 0.4rem 0.6rem;" title="View auction details" onclick="alert('Auction details feature coming soon')">View</button>
+                                        <button class="btn btn-small btn-cancel-auction" style="background: var(--danger); font-size: 0.75rem; padding: 0.4rem 0.6rem;" data-auction-id="{{ book.auction_id }}">Cancel</button>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>You haven't added any books yet.</p>
+        {% endif %}
+        <button class="btn btn-primary" onclick="openListingModal()">+ Add New Book</button>
+    </div>
+
+    <div class="dashboard-section">
+        <h2>🔨 My Bids</h2>
+        {% if bids %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Bid Amount</th>
+                        <th>Bid Time</th>
+                        <th>Auction Ends</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bid in bids %}
+                        <tr>
+                            <td>{{ bid.title }}</td>
+                            <td>${{ "%.2f" | format(bid.bid_amount) }}</td>
+                            <td>{{ bid.bid_time }}</td>
+                            <td>{{ bid.end_date[:10] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>You haven't placed any bids yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-section">
+        <h2>💰 Sales</h2>
+        {% if sales %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Buyer</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                        <tr>
+                            <td>{{ sale.title }}</td>
+                            <td>{{ sale.name }}</td>
+                            <td>${{ "%.2f" | format(sale.amount) }}</td>
+                            <td>{{ sale.trans_date }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>You haven't made any sales yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Listing Modal -->
+<div id="listingModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="close" onclick="closeListingModal()">&times;</span>
+        <h2>Add New Book</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Add a book to your library. You can create an auction for it later.</p>
+        <form id="listingForm">
+            <div class="form-group">
+                <label for="title">Book Title</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="author">Author</label>
+                <input type="text" id="author" name="author" required>
+            </div>
+            <div class="form-group">
+                <label for="condition">Condition</label>
+                <select id="condition" name="condition">
+                    <option>EXCELLENT</option>
+                    <option>VERY_GOOD</option>
+                    <option>GOOD</option>
+                    <option>FAIR</option>
+                    <option>POOR</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="genre">Genre</label>
+                <input type="text" id="genre" name="genre" required>
+            </div>
+            <div class="form-group">
+                <label for="est_value">Estimated Value ($)</label>
+                <input type="number" id="est_value" name="est_value" step="0.01" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Book</button>
+        </form>
+    </div>
+</div>
+
+<!-- Auction Creation Modal -->
+<div id="auctionModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="close" onclick="closeAuctionModal()">&times;</span>
+        <h2>Create Auction for <span id="auctionBookTitle"></span></h2>
+        <form id="auctionForm">
+            <input type="hidden" id="auctionBookId" name="book_id">
+            
+            <div class="form-group">
+                <label for="starting_bid">Starting Bid ($)</label>
+                <input type="number" id="starting_bid" name="starting_bid" step="0.01" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="start_date">Auction Start Date & Time</label>
+                <input type="datetime-local" id="start_date" name="start_date" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="duration_hours">Duration (hours)</label>
+                <input type="number" id="duration_hours" name="duration_hours" value="168" min="1" max="720" required>
+                <small style="color: var(--text-secondary);">168 hours = 7 days, 24 hours = 1 day</small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Create Auction</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function openListingModal() {
+    document.getElementById('listingModal').style.display = 'block';
+}
+
+function closeListingModal() {
+    document.getElementById('listingModal').style.display = 'none';
+}
+
+document.getElementById('listingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        title: document.getElementById('title').value,
+        author: document.getElementById('author').value,
+        condition: document.getElementById('condition').value,
+        genre: document.getElementById('genre').value,
+        est_value: document.getElementById('est_value').value
+    };
+    
+    fetch('{{ url_for("list_book") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Book added successfully! You can create an auction for it now.');
+            closeListingModal();
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    });
+});
+
+// Auction modal functions
+function openAuctionModal(bookId, bookTitle) {
+    document.getElementById('auctionBookId').value = bookId;
+    document.getElementById('auctionBookTitle').textContent = bookTitle;
+    
+    // Set default start date to now
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('start_date').value = now.toISOString().slice(0, 16);
+    
+    document.getElementById('auctionModal').style.display = 'block';
+}
+
+function closeAuctionModal() {
+    document.getElementById('auctionModal').style.display = 'none';
+}
+
+document.getElementById('auctionForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const startDateInput = document.getElementById('start_date').value;
+    const [date, time] = startDateInput.split('T');
+    const formattedDate = `${date} ${time}`;
+    
+    const formData = {
+        book_id: document.getElementById('auctionBookId').value,
+        starting_bid: document.getElementById('starting_bid').value,
+        start_date: formattedDate,
+        duration_hours: document.getElementById('duration_hours').value
+    };
+    
+    fetch('{{ url_for("create_auction") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Auction created successfully!');
+            closeAuctionModal();
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    });
+});
+
+// Add click handlers for create auction buttons
+document.querySelectorAll('.btn-create-auction').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const bookId = this.getAttribute('data-book-id');
+        const bookTitle = this.getAttribute('data-book-title');
+        openAuctionModal(bookId, bookTitle);
+    });
+});
+
+// Add click handlers for cancel auction buttons
+document.querySelectorAll('.btn-cancel-auction').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const auctionId = this.getAttribute('data-auction-id');
+        if (confirm('Are you sure you want to cancel this auction? This action cannot be undone.')) {
+            fetch('{{ url_for("cancel_auction") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ auction_id: auctionId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Auction cancelled successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+            });
+        }
+    });
+});
+
+window.onclick = function(event) {
+    const listingModal = document.getElementById('listingModal');
+    const auctionModal = document.getElementById('auctionModal');
+    
+    if (event.target == listingModal) {
+        listingModal.style.display = 'none';
+    }
+    if (event.target == auctionModal) {
+        auctionModal.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

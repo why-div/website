@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}Book Exchanges{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div class="section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--border);">
+            <h1 style="font-size: 2.2rem; font-weight: 800;">📦 Book Exchanges</h1>
+            <button class="btn btn-primary" onclick="showExchangeModal()">+ New Exchange Request</button>
+        </div>
+
+        <!-- Incoming Requests -->
+        <div style="margin-bottom: 3rem;">
+            <h2 style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 1.5rem;">📥 Incoming Requests</h2>
+            {% if incoming %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+                    {% for req in incoming %}
+                        <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; transition: all 0.3s ease;">
+                            <div style="margin-bottom: 1.5rem;">
+                                <p style="font-size: 0.9rem; color: var(--text-tertiary); margin-bottom: 0.5rem;">From: <strong>{{ req.initiator_name }}</strong></p>
+                                <p style="font-size: 0.85rem; color: var(--text-tertiary);">{{ req.created_at[:10] }}</p>
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-primary); border-radius: 8px; border-left: 3px solid var(--primary);">
+                                <p style="font-size: 0.9rem; color: var(--text-tertiary); margin-bottom: 0.3rem;">They offer:</p>
+                                <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.3rem;">{{ req.book1_title }}</p>
+                                <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">by {{ req.book1_author }}</p>
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-primary); border-radius: 8px; border-left: 3px solid var(--secondary);">
+                                <p style="font-size: 0.9rem; color: var(--text-tertiary); margin-bottom: 0.3rem;">You offer:</p>
+                                <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.3rem;">{{ req.book2_title }}</p>
+                                <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">by {{ req.book2_author }}</p>
+                            </div>
+
+                            <div style="display: flex; gap: 1rem;">
+                                <button class="btn btn-success" style="flex: 1;" onclick="acceptExchange({{ req.exchg_id }})">✓ Accept</button>
+                                <button class="btn btn-danger" style="flex: 1;" onclick="rejectExchange({{ req.exchg_id }})">✗ Reject</button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="padding: 2rem; text-align: center; background: var(--bg-secondary); border-radius: 8px; border: 1px dashed var(--border);">
+                    <p style="color: var(--text-tertiary); font-size: 1.1rem;">No incoming exchange requests</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Outgoing Requests -->
+        <div style="margin-bottom: 3rem;">
+            <h2 style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 1.5rem;">📤 Outgoing Requests</h2>
+            {% if outgoing %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+                    {% for req in outgoing %}
+                        <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; opacity: 0.9;">
+                            <div style="margin-bottom: 1.5rem;">
+                                <p style="font-size: 0.9rem; color: var(--text-tertiary); margin-bottom: 0.5rem;">To: <strong>{{ req.receiver_name }}</strong></p>
+                                <p style="font-size: 0.85rem; color: var(--text-tertiary);">{{ req.created_at[:10] }}</p>
+                                <p style="display: inline-block; background: var(--warning); color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-top: 0.5rem;">⏳ Pending Response</p>
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-primary); border-radius: 8px; border-left: 3px solid var(--primary);">
+                                <p style="font-size: 0.9rem; color: var(--text-tertiary); margin-bottom: 0.3rem;">You offer:</p>
+                                <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.3rem;">{{ req.book1_title }}</p>
+                                <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">by {{ req.book1_author }}</p>
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-primary); border-radius: 8px; border-left: 3px solid var(--secondary);">
+                                <p style="font-size: 0.9rem; color: var(--text-tertiary); margin-bottom: 0.3rem;">They offer:</p>
+                                <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.3rem;">{{ req.book2_title }}</p>
+                                <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">by {{ req.book2_author }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="padding: 2rem; text-align: center; background: var(--bg-secondary); border-radius: 8px; border: 1px dashed var(--border);">
+                    <p style="color: var(--text-tertiary); font-size: 1.1rem;">No outgoing exchange requests</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Completed Exchanges -->
+        <div>
+            <h2 style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 1.5rem;">✓ Completed Exchanges</h2>
+            {% if completed %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Exchanged With</th>
+                            <th>You Gave</th>
+                            <th>You Received</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exchange in completed %}
+                            <tr>
+                                <td>{{ exchange.other_user_name }}</td>
+                                <td>{{ exchange.book1_title }}</td>
+                                <td>{{ exchange.book2_title }}</td>
+                                <td>{{ exchange.created_at[:10] }}</td>
+                                <td>
+                                    {% if exchange.status == 'ACCEPTED' %}
+                                        <span style="background: var(--success); color: white; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.8rem;">Completed</span>
+                                    {% else %}
+                                        <span style="background: var(--danger); color: white; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.8rem;">{{ exchange.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div style="padding: 2rem; text-align: center; background: var(--bg-secondary); border-radius: 8px; border: 1px dashed var(--border);">
+                    <p style="color: var(--text-tertiary); font-size: 1.1rem;">No completed exchanges</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Exchange Modal -->
+<div id="exchangeModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeExchangeModal()">&times;</span>
+        <h2>📦 Propose Book Exchange</h2>
+        
+        <div class="form-group">
+            <label>Select a book you want to exchange:</label>
+            <select id="myBook" required style="width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary);">
+                <option value="">-- Select your book --</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Select a user to exchange with:</label>
+            <select id="otherUser" required style="width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary);">
+                <option value="">-- Select a user --</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Select their book to receive:</label>
+            <select id="theirBook" required style="width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary);">
+                <option value="">-- Select their book --</option>
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button class="btn btn-primary" style="flex: 1;" onclick="submitExchange()">Send Request</button>
+            <button class="btn btn-secondary" style="flex: 1;" onclick="closeExchangeModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let myBooks = [];
+let allUsers = [];
+
+// Load books and users on page load
+document.addEventListener('DOMContentLoaded', async function() {
+    try {
+        const response = await fetch('/api/user-books');
+        const data = await response.json();
+        myBooks = data.books || [];
+        allUsers = data.users || [];
+        
+        // Populate my books dropdown
+        const myBookSelect = document.getElementById('myBook');
+        if (myBooks && myBooks.length > 0) {
+            myBooks.forEach(book => {
+                const option = document.createElement('option');
+                option.value = book.book_id;
+                option.textContent = `${book.title} by ${book.author || 'Unknown'}`;
+                myBookSelect.appendChild(option);
+            });
+        }
+        
+        // Populate user dropdown
+        const userSelect = document.getElementById('otherUser');
+        if (allUsers && allUsers.length > 0) {
+            allUsers.forEach(user => {
+                const option = document.createElement('option');
+                option.value = user.user_id;
+                option.textContent = user.name;
+                userSelect.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Error loading data:', error);
+        alert('Failed to load books and users');
+    }
+});
+
+// Update their books when user is selected
+document.getElementById('otherUser').addEventListener('change', function() {
+    const userId = parseInt(this.value);
+    const theirBookSelect = document.getElementById('theirBook');
+    theirBookSelect.innerHTML = '<option value="">-- Select their book --</option>';
+    
+    if (userId && allUsers) {
+        const selectedUser = allUsers.find(u => u.user_id === userId);
+        if (selectedUser && selectedUser.books) {
+            selectedUser.books.forEach(book => {
+                const option = document.createElement('option');
+                option.value = book.book_id;
+                option.textContent = `${book.title} by ${book.author || 'Unknown'}`;
+                theirBookSelect.appendChild(option);
+            });
+        }
+    }
+});
+
+function showExchangeModal() {
+    document.getElementById('exchangeModal').classList.add('show');
+}
+
+function closeExchangeModal() {
+    document.getElementById('exchangeModal').classList.remove('show');
+}
+
+async function submitExchange() {
+    const myBook = document.getElementById('myBook').value;
+    const otherUser = document.getElementById('otherUser').value;
+    const theirBook = document.getElementById('theirBook').value;
+    
+    if (!myBook || !otherUser || !theirBook) {
+        alert('Please select all fields');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/exchange/propose', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                receiver_id: parseInt(otherUser),
+                book1_id: parseInt(myBook),
+                book2_id: parseInt(theirBook)
+            })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            alert('Exchange request sent successfully!');
+            closeExchangeModal();
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to send exchange request');
+    }
+}
+
+async function acceptExchange(exchangeId) {
+    if (confirm('Accept this exchange request?')) {
+        try {
+            const response = await fetch(`/exchange/${exchangeId}/accept`, {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                alert('Exchange completed successfully!');
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to accept exchange');
+        }
+    }
+}
+
+async function rejectExchange(exchangeId) {
+    if (confirm('Reject this exchange request?')) {
+        try {
+            const response = await fetch(`/exchange/${exchangeId}/reject`, {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                alert('Exchange rejected');
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to reject exchange');
+        }
+    }
+}
+</script>
+{% endblock %}

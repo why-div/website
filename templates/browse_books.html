@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Books - Rare Books Marketplace{% endblock %}
+
+{% block content %}
+<div class="browse-page">
+    <h1>Browse Books</h1>
+    
+    <div class="search-bar">
+        <form method="GET" class="search-form">
+            <input type="text" name="search" placeholder="Search by title or author..." value="{{ search }}">
+            <select name="genre">
+                <option value="">All Genres</option>
+                {% for g in genres %}
+                    <option value="{{ g.genre }}" {% if g.genre == selected_genre %}selected{% endif %}>{{ g.genre }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    <div class="books-grid">
+        {% if books %}
+            {% for book in books %}
+                <div class="book-card" style="cursor: pointer;" onclick="viewBook({{ book.book_id }})">
+                    <div class="book-icon">📕</div>
+                    <h3>{{ book.title }}</h3>
+                    <p class="author">{{ book.author }}</p>
+                    <p class="meta">
+                        <span class="genre">{{ book.genre }}</span>
+                        <span class="condition">{{ book.condition }}</span>
+                    </p>
+                    <p class="value">${{ "%.2f" | format(book.est_value) }}</p>
+                    <p class="seller">by {{ book.owner_name }}</p>
+                    <button class="btn btn-sm btn-primary" style="margin-top: 1rem; width: 100%;">View Auction</button>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="grid-column: 1/-1;">No books found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function viewBook(bookId) {
+    // Get the auction ID for this book
+    fetch(`/api/book-auction/${bookId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.auction_id) {
+                window.location.href = `/auction/${data.auction_id}`;
+            } else {
+                alert('No active auction for this book');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error loading auction details');
+        });
+}
+</script>
+{% endblock %}

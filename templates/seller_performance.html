@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Seller Performance - Rare Books Marketplace{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1>🏆 Seller Performance Scorecard</h1>
+            <p class="text-muted">Top performing sellers and their highest-value sales</p>
+            <a href="/analytics" class="btn btn-secondary btn-sm">← Back to Analytics</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">💼 Seller Performance Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Seller Name</th>
+                                    <th>Highest Sale Book</th>
+                                    <th>Sale Price</th>
+                                    <th>Total Books Sold</th>
+                                    <th>Avg Sale Price</th>
+                                    <th>Highest Sale Ever</th>
+                                    <th>Price Variance (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for seller in sellers %}
+                                <tr>
+                                    <td><strong>#{{ loop.index }}</strong></td>
+                                    <td>{{ seller['seller_name'] }}</td>
+                                    <td>{{ seller['book_title'] }}</td>
+                                    <td>
+                                        <span class="badge bg-success" style="font-size: 0.9em;">
+                                            ${{ "%.2f"|format(seller['sold_price']) }}
+                                        </span>
+                                    </td>
+                                    <td>{{ seller['total_books_sold'] }}</td>
+                                    <td>${{ "%.2f"|format(seller['avg_sale_price'] or 0) }}</td>
+                                    <td>${{ "%.2f"|format(seller['highest_sale_price'] or 0) }}</td>
+                                    <td>
+                                        {% if seller['price_variance_percent'] > 50 %}
+                                            <span class="badge bg-danger">{{ "%.1f"|format(seller['price_variance_percent']) }}%</span>
+                                        {% elif seller['price_variance_percent'] > 0 %}
+                                            <span class="badge bg-success">+{{ "%.1f"|format(seller['price_variance_percent']) }}%</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">{{ "%.1f"|format(seller['price_variance_percent']) }}%</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="8" class="text-center text-muted">No seller performance data available</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-3" role="alert">
+                <strong>📊 Insights:</strong>
+                <ul class="mb-0 mt-2">
+                    <li>Shows the most expensive sale for each seller</li>
+                    <li>Price Variance indicates how much the highest sale differs from average</li>
+                    <li>Positive variance shows premium books commanding higher prices</li>
+                    <li>Negative variance indicates exceptional performance above average</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border: none;
+    }
+    
+    .card-header {
+        border-bottom: 2px solid rgba(0,0,0,0.1);
+        font-weight: 600;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: #f5f5f5;
+    }
+    
+    h1 {
+        color: #333;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}

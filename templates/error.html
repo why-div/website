@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Error - Rare Books Marketplace{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">⚠️ An Error Occurred</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">{{ error }}</p>
+                    <a href="{{ request.referrer or url_for('index') }}" class="btn btn-primary">← Go Back</a>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

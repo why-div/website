@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Rare Books Marketplace{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <div class="admin-sidebar">
+            <h3 style="font-size: 1.1rem; margin-bottom: 1.5rem;">🎛️ Admin Panel</h3>
+            
+            <div style="margin-bottom: 2rem;">
+                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 1rem; padding: 0 2rem;">Dashboard</h4>
+                <ul class="sidebar-menu">
+                    <li><a href="{{ url_for('admin_dashboard') }}" class="active">📊 Overview</a></li>
+                    <li><a href="{{ url_for('admin_audit_log') }}">📋 Audit Log</a></li>
+                </ul>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 1rem; padding: 0 2rem;">Management</h4>
+                <ul class="sidebar-menu">
+                    <li><a href="{{ url_for('admin_users') }}">👥 Users</a></li>
+                    <li><a href="{{ url_for('admin_books') }}">📚 Books</a></li>
+                    <li><a href="{{ url_for('admin_auctions') }}">🔨 Auctions</a></li>
+                    <li><a href="{{ url_for('admin_transactions') }}">💰 Transactions</a></li>
+                </ul>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 1rem; padding: 0 2rem;">Analytics & Reports</h4>
+                <ul class="sidebar-menu">
+                    <li><a href="{{ url_for('analytics') }}">📈 Main Analytics</a></li>
+                    <li><a href="{{ url_for('seller_performance') }}">🏆 Seller Performance</a></li>
+                    <li><a href="{{ url_for('unsold_books') }}">📚 Unsold Books</a></li>
+                    <li><a href="{{ url_for('user_engagement') }}">👥 User Engagement</a></li>
+                </ul>
+            </div>
+
+            <div style="border-top: 1px solid var(--border); padding-top: 1.5rem;">
+                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 1rem; padding: 0 2rem;">Account</h4>
+                <ul class="sidebar-menu">
+                    <li><a href="{{ url_for('admin_logout') }}">🚪 Logout</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="admin-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--border);">
+                <div>
+                    <h1 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem;">📊 Dashboard</h1>
+                    <p style="color: var(--text-light);">Welcome back, <strong>{{ session['admin_name'] }}</strong>!</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-size: 0.9rem; color: var(--text-light);">Last updated: <strong id="last-update">just now</strong></p>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>👥 Total Users</h4>
+                    <div class="number">{{ stats['total_users'] }}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>📚 Total Books</h4>
+                    <div class="number">{{ stats['total_books'] }}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>🔨 Auctions</h4>
+                    <div class="number">{{ stats['total_auctions'] }}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>💰 Bids Placed</h4>
+                    <div class="number">{{ stats['total_bids'] }}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>✅ Transactions</h4>
+                    <div class="number">{{ stats['total_transactions'] }}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>📦 Exchanges</h4>
+                    <div class="number">{{ stats['total_exchanges'] }}</div>
+                </div>
+            </div>
+
+            <!-- Two Column Section -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0;">
+                <!-- Recent Users -->
+                <div class="section">
+                    <h2>👥 Recent Users</h2>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in recent_users %}
+                                <tr>
+                                    <td><strong>{{ user.name }}</strong></td>
+                                    <td style="font-size: 0.9rem;">{{ user.email }}</td>
+                                    <td><span class="badge badge-primary">{{ user.role }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Top Sellers -->
+                <div class="section">
+                    <h2>🏆 Top Sellers</h2>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Seller</th>
+                                <th>Sales</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for seller in top_sellers %}
+                                {% if seller.total_sales %}
+                                    <tr>
+                                        <td><strong>{{ seller.name }}</strong></td>
+                                        <td>{{ seller.books_sold or 0 }}</td>
+                                        <td><strong style="color: var(--success);">${{ "%.2f" | format(seller.total_sales or 0) }}</strong></td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Books -->
+            <div class="section">
+                <h2>📖 Recent Book Listings</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Owner</th>
+                            <th>Est. Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in recent_books %}
+                            <tr>
+                                <td><strong>{{ book.title }}</strong></td>
+                                <td>{{ book.author }}</td>
+                                <td>{{ book.owner_name }}</td>
+                                <td><strong>${{ "%.2f" | format(book.est_value) }}</strong></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Active Auctions -->
+            <div class="section">
+                <h2>🔨 Active Auctions</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Starting Bid</th>
+                            <th>Bids</th>
+                            <th>Highest Bid</th>
+                            <th>Ends</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for auction in active_auctions %}
+                            <tr>
+                                <td><strong>{{ auction.title }}</strong></td>
+                                <td>${{ "%.2f" | format(auction.starting_bid) }}</td>
+                                <td><span class="badge badge-success">{{ auction.bid_count }}</span></td>
+                                <td><strong>${{ "%.2f" | format(auction.highest_bid or auction.starting_bid) }}</strong></td>
+                                <td>{{ auction.end_date[:10] }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Live Activity Feed -->
+            <div class="section">
+                <h2>📝 Live Activity Feed</h2>
+                <div style="display: flex; flex-direction: column; gap: 1rem; max-height: 400px; overflow-y: auto;">
+                    {% if audit_log %}
+                        {% for entry in audit_log[:15] %}
+                            <div style="padding: 1rem; background: var(--light); border-left: 3px solid var(--primary); border-radius: 6px;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                                    <strong style="color: var(--primary);">{{ entry.action }}</strong>
+                                    <span style="font-size: 0.8rem; color: var(--text-light);">⏰ {{ entry.timestamp }}</span>
+                                </div>
+                                <p style="color: var(--text-light); font-size: 0.9rem;">{{ entry.details }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-light); text-align: center; padding: 2rem;">No activity yet</p>
+                    {% endif %}
+                </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .admin-container {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 0;
+        background: var(--light);
+    }
+</style>
+{% endblock %}

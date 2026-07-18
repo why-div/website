@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Auction - {{ auction.title }}{% endblock %}
+
+{% block content %}
+<div class="auction-detail">
+    <div class="row">
+        <div class="col-left">
+            <div class="book-cover">📕</div>
+            <h1>{{ auction.title }}</h1>
+            <p class="author">by {{ auction.author }}</p>
+            <p class="seller">Seller: <strong>{{ auction.owner_name }}</strong></p>
+        </div>
+        <div class="col-right">
+            <div class="auction-card">
+                <h2>Auction Details</h2>
+                <table class="details-table">
+                    <tr>
+                        <td>Genre:</td>
+                        <td>{{ auction.genre }}</td>
+                    </tr>
+                    <tr>
+                        <td>Condition:</td>
+                        <td>{{ auction.condition }}</td>
+                    </tr>
+                    <tr>
+                        <td>Estimated Value:</td>
+                        <td>${{ "%.2f" | format(auction.est_value) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Starting Bid:</td>
+                        <td>${{ "%.2f" | format(auction.starting_bid) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Auction Ends:</td>
+                        <td>{{ auction.end_date.split('.')[0] if '.' in auction.end_date else auction.end_date }}</td>
+                    </tr>
+                </table>
+
+                {% if user and user != auction.owner_id %}
+                    <div class="bid-form" style="margin-top: 20px;">
+                        <h3>Place Your Bid</h3>
+                        <form id="bidForm">
+                            <input type="hidden" id="auctionId" value="{{ auction.auction_id }}">
+                            <div class="form-group">
+                                <label for="bidAmount">Bid Amount ($)</label>
+                                <input type="number" id="bidAmount" step="0.01" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Place Bid</button>
+                        </form>
+                    </div>
+                {% elif user == auction.owner_id %}
+                    <p style="color: var(--text-secondary); margin-top: 20px;">This is your book. You cannot bid on it.</p>
+                {% else %}
+                    <p style="color: var(--text-secondary); margin-top: 20px;"><a href="{{ url_for('login') }}">Login</a> to place a bid</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="bids-section">
+        <h2>Bid History</h2>
+        {% if bids %}
+            <table class="bids-table">
+                <thead>
+                    <tr>
+                        <th>Bidder</th>
+                        <th>Amount</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bid in bids %}
+                        <tr>
+                            <td>{{ bid.name }}</td>
+                            <td>${{ "%.2f" | format(bid.bid_amount) }}</td>
+                            <td>{{ bid.bid_time.split('.')[0] if '.' in bid.bid_time else bid.bid_time }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No bids yet. Be the first!</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.getElementById('bidForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const auctionId = document.getElementById('auctionId').value;
+    const bidAmount = document.getElementById('bidAmount').value;
+    
+    fetch('{{ url_for("place_bid") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            auction_id: auctionId,
+            bid_amount: bidAmount
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Bid placed successfully!');
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    });
+});
+</script>
+{% endblock %}

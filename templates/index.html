@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Rare Books Marketplace{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Welcome to Rare Books Marketplace</h1>
+    <p>Discover and bid on rare and valuable books</p>
+</div>
+
+<div class="section">
+    <h2>Active Auctions</h2>
+    {% if auctions %}
+        <div class="auction-grid">
+            {% for auction in auctions %}
+                <div class="card">
+                    <h3>{{ auction.title }}</h3>
+                    <p class="author">by {{ auction.author }}</p>
+                    <p class="genre">{{ auction.genre }}</p>
+                    <div class="auction-info">
+                        <p><strong>Starting Bid:</strong> ${{ "%.2f" | format(auction.starting_bid) }}</p>
+                        <p><strong>Current Bids:</strong> {{ auction.bid_count }}</p>
+                        {% if auction.highest_bid %}
+                            <p><strong>Highest Bid:</strong> ${{ "%.2f" | format(auction.highest_bid) }}</p>
+                        {% endif %}
+                        <p class="ends">Ends: {{ auction.end_date[:10] }}</p>
+                    </div>
+                    <a href="{{ url_for('view_auction', auction_id=auction.auction_id) }}" class="btn btn-primary">View Auction</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No active auctions at the moment.</p>
+    {% endif %}
+</div>
+
+<div class="section">
+    <h2>Features</h2>
+    <div class="features">
+        <div class="feature-box">
+            <h3>🔨 Auction Bidding</h3>
+            <p>Place bids on rare books in our dynamic auction system</p>
+        </div>
+        <div class="feature-box">
+            <h3>📖 Book Listings</h3>
+            <p>List your rare books for sale or auction</p>
+        </div>
+        <div class="feature-box">
+            <h3>👥 User Dashboard</h3>
+            <p>Manage your collection and track your bids</p>
+        </div>
+        <div class="feature-box">
+            <h3>💰 Safe Transactions</h3>
+            <p>All transactions are tracked and completed securely</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

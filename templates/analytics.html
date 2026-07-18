@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics & Reports - Rare Books Marketplace{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1>📊 Analytics & Reports Dashboard</h1>
+            <p class="text-muted">Comprehensive marketplace insights and performance metrics</p>
+        </div>
+    </div>
+
+    <!-- Key Metrics Row -->
+    <div class="row mb-4">
+        <div class="col-md-2">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Total Users</h6>
+                    <h3>{{ stats['total_users'] or 0 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Total Books</h6>
+                    <h3>{{ stats['total_books'] or 0 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Active Auctions</h6>
+                    <h3>{{ stats['total_auctions'] or 0 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Total Bids</h6>
+                    <h3>{{ stats['total_bids'] or 0 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Transactions</h6>
+                    <h3>{{ stats['total_transactions'] or 0 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Total Revenue</h6>
+                    <h3>${{ "%.2f"|format(stats['total_revenue'] or 0) }}</h3>
+                    <small class="text-light">Avg: ${{ "%.2f"|format(stats['avg_transaction_value'] or 0) }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Sellers Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">🏆 Top 10 Sellers by Revenue</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Seller Name</th>
+                                    <th>Email</th>
+                                    <th>Books Listed</th>
+                                    <th>Total Sales</th>
+                                    <th>Avg Transaction</th>
+                                    <th>Bids Received</th>
+                                    <th>Total Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for seller in top_sellers %}
+                                <tr>
+                                    <td><strong>{{ loop.index }}</strong></td>
+                                    <td>{{ seller['name'] or 'N/A' }}</td>
+                                    <td>{{ seller['email'] or 'N/A' }}</td>
+                                    <td><span class="badge bg-info">{{ seller['books_listed'] or 0 }}</span></td>
+                                    <td>{{ seller['total_transactions'] or 0 }}</td>
+                                    <td>${{ "%.2f"|format(seller['avg_transaction_value'] or 0) }}</td>
+                                    <td>{{ seller['total_bids_received'] or 0 }}</td>
+                                    <td><strong>${{ "%.2f"|format(seller['total_sales_value'] or 0) }}</strong></td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="8" class="text-center text-muted">No seller data available</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Auctions Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">🔨 Active Auctions with High Engagement</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Author</th>
+                                    <th>Seller</th>
+                                    <th>Starting Bid</th>
+                                    <th>Bid Count</th>
+                                    <th>Avg Bid</th>
+                                    <th>Highest Bid</th>
+                                    <th>Days Left</th>
+                                    <th>Engagement</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for auction in active_auctions %}
+                                <tr>
+                                    <td><strong>{{ auction['title'] or 'N/A' }}</strong></td>
+                                    <td>{{ auction['author'] or 'N/A' }}</td>
+                                    <td>{{ auction['seller_name'] or 'N/A' }}</td>
+                                    <td>${{ "%.2f"|format(auction['starting_bid'] or 0) }}</td>
+                                    <td><span class="badge bg-info">{{ auction['bid_count'] or 0 }}</span></td>
+                                    <td>${{ "%.2f"|format(auction['avg_bid_amount'] or 0) }}</td>
+                                    <td>${{ "%.2f"|format(auction['highest_bid'] or 0) }}</td>
+                                    <td>
+                                        {% if auction['days_remaining'] is none or auction['days_remaining'] < 0 %}
+                                            <span class="badge bg-danger">Ended</span>
+                                        {% elif auction['days_remaining'] == 0 %}
+                                            <span class="badge bg-warning">Today</span>
+                                        {% else %}
+                                            {{ auction['days_remaining'] }} day{% if auction['days_remaining'] != 1 %}s{% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if auction['engagement_level'] == 'High Engagement' %}
+                                            <span class="badge bg-success">{{ auction['engagement_level'] }}</span>
+                                        {% elif auction['engagement_level'] == 'Moderate' %}
+                                            <span class="badge bg-warning">{{ auction['engagement_level'] }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ auction['engagement_level'] }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="9" class="text-center text-muted">No active auctions</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Buyers Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">💰 Top Active Buyers</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Buyer Name</th>
+                                    <th>Email</th>
+                                    <th>Total Bids</th>
+                                    <th>Auctions Participated</th>
+                                    <th>Avg Bid Amount</th>
+                                    <th>Winning Bids</th>
+                                    <th>Win Rate (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for buyer in active_buyers %}
+                                <tr>
+                                    <td><strong>{{ loop.index }}</strong></td>
+                                    <td>{{ buyer['name'] or 'N/A' }}</td>
+                                    <td>{{ buyer['email'] or 'N/A' }}</td>
+                                    <td><span class="badge bg-secondary">{{ buyer['total_bids_placed'] or 0 }}</span></td>
+                                    <td>{{ buyer['auctions_participated'] or 0 }}</td>
+                                    <td>${{ "%.2f"|format(buyer['avg_bid_amount'] or 0) }}</td>
+                                    <td><span class="badge bg-success">{{ buyer['winning_bids'] or 0 }}</span></td>
+                                    <td>
+                                        {% if buyer['win_rate_percent'] is none or buyer['win_rate_percent'] == 0 %}
+                                            <span class="badge bg-secondary">0.0%</span>
+                                        {% elif buyer['win_rate_percent'] >= 50 %}
+                                            <span class="badge bg-success">{{ "%.1f"|format(buyer['win_rate_percent']) }}%</span>
+                                        {% elif buyer['win_rate_percent'] >= 25 %}
+                                            <span class="badge bg-warning">{{ "%.1f"|format(buyer['win_rate_percent']) }}%</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ "%.1f"|format(buyer['win_rate_percent']) }}%</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="8" class="text-center text-muted">No buyer data available</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Genre Statistics Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">📚 Genre Performance Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Genre</th>
+                                    <th>Books</th>
+                                    <th>Auctions</th>
+                                    <th>Total Bids</th>
+                                    <th>Avg Bid</th>
+                                    <th>Avg Sale Price</th>
+                                    <th>Successful Sales</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for genre in genre_stats %}
+                                <tr>
+                                    <td><strong>{{ genre['genre'] or 'Unknown' }}</strong></td>
+                                    <td><span class="badge bg-info">{{ genre['books_in_genre'] or 0 }}</span></td>
+                                    <td>{{ genre['auctions_held'] or 0 }}</td>
+                                    <td>{{ genre['total_bids'] or 0 }}</td>
+                                    <td>
+                                        {% if genre['avg_bid_amount'] and genre['avg_bid_amount'] > 0 %}
+                                            ${{ "%.2f"|format(genre['avg_bid_amount']) }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if genre['avg_sale_price'] and genre['avg_sale_price'] > 0 %}
+                                            ${{ "%.2f"|format(genre['avg_sale_price']) }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ genre['successful_sales'] or 0 }}</td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="7" class="text-center text-muted">No genre data available</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Reports Links -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Seller Performance</h5>
+                    <p class="card-text">Detailed performance metrics for each seller</p>
+                    <a href="/analytics/seller-performance" class="btn btn-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Unsold Books</h5>
+                    <p class="card-text">Books with bids but never sold</p>
+                    <a href="/analytics/unsold-books" class="btn btn-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">User Engagement</h5>
+                    <p class="card-text">Comprehensive user activity scorecard</p>
+                    <a href="/analytics/user-engagement" class="btn btn-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border: none;
+        margin-bottom: 1.5rem;
+    }
+    
+    .card-header {
+        border-bottom: 2px solid var(--border);
+        font-weight: 600;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: var(--bg-tertiary);
+        color: var(--text-primary);
+    }
+    
+    .badge {
+        padding: 0.5em 0.75em;
+        font-size: 0.875em;
+        font-weight: 600;
+    }
+    
+    h1 {
+        color: var(--text-primary);
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+    
+    .table {
+        margin-bottom: 0;
+        font-size: 0.95rem;
+    }
+    
+    .table thead th {
+        border-top: none;
+        background-color: var(--bg-tertiary);
+        font-weight: 600;
+        color: var(--text-primary);
+        padding: 1rem;
+    }
+    
+    .table tbody td {
+        padding: 0.75rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-secondary);
+    }
+    
+    .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .text-muted {
+        color: var(--text-tertiary) !important;
+    }
+    
+    .container-fluid {
+        padding: 2rem 1rem;
+    }
+    
+    @media (max-width: 768px) {
+        .table {
+            font-size: 0.85rem;
+        }
+        
+        .table thead th,
+        .table tbody td {
+            padding: 0.5rem;
+        }
+        
+        .badge {
+            font-size: 0.75em;
+            padding: 0.35em 0.6em;
+        }
+    }
+</style>
+{% endblock %}

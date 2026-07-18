@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Transactions - Admin{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <div class="admin-sidebar">
+            <h3 style="font-size: 1.1rem; margin-bottom: 1.5rem;">🎛️ Admin Panel</h3>
+            
+            <div style="margin-bottom: 2rem;">
+                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 1rem; padding: 0 2rem;">Dashboard</h4>
+                <ul class="sidebar-menu">
+                    <li><a href="{{ url_for('admin_dashboard') }}">📊 Overview</a></li>
+                    <li><a href="{{ url_for('admin_audit_log') }}">📋 Audit Log</a></li>
+                </ul>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 1rem; padding: 0 2rem;">Management</h4>
+                <ul class="sidebar-menu">
+                    <li><a href="{{ url_for('admin_users') }}">👥 Users</a></li>
+                    <li><a href="{{ url_for('admin_books') }}">📚 Books</a></li>
+                    <li><a href="{{ url_for('admin_auctions') }}">🔨 Auctions</a></li>
+                    <li><a href="{{ url_for('admin_transactions') }}" class="active">💰 Transactions</a></li>
+                </ul>
+            </div>
+
+            <div style="border-top: 1px solid var(--border); padding-top: 1.5rem;">
+                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 1rem; padding: 0 2rem;">Account</h4>
+                <ul class="sidebar-menu">
+                    <li><a href="{{ url_for('admin_logout') }}">🚪 Logout</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="admin-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--border);">
+                <h1 style="font-size: 2.2rem; font-weight: 800;">💰 Transactions Management</h1>
+            </div>
+
+        <div class="section">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Book</th>
+                        <th>Buyer</th>
+                        <th>Seller</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trans in transactions %}
+                        <tr>
+                            <td>#{{ trans.trans_id }}</td>
+                            <td>{{ trans.title or '-' }}</td>
+                            <td>{{ trans.buyer_name or '-' }}</td>
+                            <td>{{ trans.seller_name or '-' }}</td>
+                            <td><strong>${{ "%.2f" | format(trans.amount) }}</strong></td>
+                            <td>
+                                <span style="background: var(--success); color: white; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.8rem;">{{ trans.payment_status }}</span>
+                            </td>
+                            <td>{{ trans.trans_date[:10] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

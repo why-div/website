@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Exchanges - Admin{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <div class="admin-sidebar">
+            <h3 style="font-size: 1.1rem; margin-bottom: 1.5rem;">🎛️ Admin Panel</h3>
+            
+            <div style="margin-bottom: 2rem;">
+                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 1rem; padding: 0 2rem;">Dashboard</h4>
+                <ul class="sidebar-menu">
+                    <li><a href="{{ url_for('admin_dashboard') }}">📊 Overview</a></li>
+                    <li><a href="{{ url_for('admin_audit_log') }}">📋 Audit Log</a></li>
+                </ul>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 1rem; padding: 0 2rem;">Management</h4>
+                <ul class="sidebar-menu">
+                    <li><a href="{{ url_for('admin_users') }}">👥 Users</a></li>
+                    <li><a href="{{ url_for('admin_books') }}">📚 Books</a></li>
+                    <li><a href="{{ url_for('admin_auctions') }}">🔨 Auctions</a></li>
+                    <li><a href="{{ url_for('admin_transactions') }}">💰 Transactions</a></li>
+                    <li><a href="{{ url_for('admin_exchanges') }}" class="active">📦 Exchanges</a></li>
+                </ul>
+            </div>
+
+            <div style="border-top: 1px solid var(--border); padding-top: 1.5rem;">
+                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 1rem; padding: 0 2rem;">Account</h4>
+                <ul class="sidebar-menu">
+                    <li><a href="{{ url_for('admin_logout') }}">🚪 Logout</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="admin-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--border);">
+                <h1 style="font-size: 2.2rem; font-weight: 800;">📦 Exchanges Management</h1>
+            </div>
+
+            <div class="section">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Initiator</th>
+                            <th>Initiator Email</th>
+                            <th>Receiver</th>
+                            <th>Receiver Email</th>
+                            <th>Their Book</th>
+                            <th>Their Book</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exchange in exchanges %}
+                            <tr>
+                                <td>#{{ exchange.exchg_id }}</td>
+                                <td>{{ exchange.initiator_name }}</td>
+                                <td>{{ exchange.initiator_email }}</td>
+                                <td>{{ exchange.receiver_name }}</td>
+                                <td>{{ exchange.receiver_email }}</td>
+                                <td>{{ exchange.book1_title }}</td>
+                                <td>{{ exchange.book2_title }}</td>
+                                <td>
+                                    {% if exchange.status == 'PENDING' %}
+                                        <span style="background: var(--warning); color: white; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.8rem;">⏳ Pending</span>
+                                    {% elif exchange.status == 'ACCEPTED' %}
+                                        <span style="background: var(--success); color: white; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.8rem;">✓ Accepted</span>
+                                    {% elif exchange.status == 'REJECTED' %}
+                                        <span style="background: var(--danger); color: white; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.8rem;">✗ Rejected</span>
+                                    {% else %}
+                                        <span style="background: var(--primary); color: white; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.8rem;">{{ exchange.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ exchange.created_at[:10] }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
